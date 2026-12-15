@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-7410
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.specializeddesignactivities.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-7410")
+  (:iri-base "https://itonami.cloud/ns/specialized-design-activities#")
+
+  (class :specialized-design-activities/DesignProjectIntake
+    (:extends [:kotoba/Resource])
+    (:implements [:specialized-design-activities/DomainGovernedArtifact])
+    (:primary-key :specialized-design-activities/entityId)
+    (:required [:specialized-design-activities/entityId :specialized-design-activities/projectTitle :specialized-design-activities/submitterName :specialized-design-activities/submittedAt :specialized-design-activities/estimatedHours :specialized-design-activities/isUrgent])
+    (:invariant "A DeliverableRelease may only be created when all linked StandardsEvidenceRecords are compliant and no IpConflictScreening has a blocking co")
+    (:meaning "Enforces the state-machine transitions across the design-delivery pipeline from intake through release."))
+
+  (class :specialized-design-activities/StandardsEvidenceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:specialized-design-activities/DomainGovernedArtifact])
+    (:primary-key :specialized-design-activities/entityId)
+    (:required [:specialized-design-activities/entityId :specialized-design-activities/evidenceType :specialized-design-activities/scoreValue :specialized-design-activities/verifiedAt :specialized-design-activities/isCompliant])
+    (:invariant "A DesignProfessional must have at least one StandardsEvidenceRecord with isCompliant=true and scoreValue >= 70.0 to be assigned to a DesignP")
+    (:meaning "Validates that a DesignProfessional's evidence meets ISIC 7410 professional-standards thresholds before engagement assignment."))
+
+  (class :specialized-design-activities/IpConflictScreening
+    (:extends [:kotoba/Resource])
+    (:implements [:specialized-design-activities/DomainGovernedArtifact])
+    (:primary-key :specialized-design-activities/entityId)
+    (:required [:specialized-design-activities/entityId :specialized-design-activities/conflictCategory :specialized-design-activities/severityLevel :specialized-design-activities/screenedAt :specialized-design-activities/hasBlockingConflict])
+    (:invariant "Every GovernanceAuditEntry must reference a valid target object and record occurredAt as a monotonically non-decreasing timestamp.")
+    (:meaning "Guarantees immutability and completeness of the governance audit trail for every state transition."))
+
+  (class :specialized-design-activities/DeliverableRelease
+    (:extends [:kotoba/Resource])
+    (:implements [:specialized-design-activities/DomainGovernedArtifact])
+    (:primary-key :specialized-design-activities/entityId)
+    (:required [:specialized-design-activities/entityId :specialized-design-activities/releaseVersion :specialized-design-activities/releasedAt :specialized-design-activities/totalDesignHours :specialized-design-activities/isPublicRelease])
+    (:invariant "No DesignProjectIntake, DesignProfessional, or DeliverableRelease record may be exported to an external SaaS endpoint without an explicit op")
+    (:meaning "Ensures that all design project data and professional records remain within the operator's controlled environment."))
+
+  (class :specialized-design-activities/DesignProfessional
+    (:extends [:kotoba/Resource])
+    (:implements [:specialized-design-activities/DomainGovernedArtifact])
+    (:primary-key :specialized-design-activities/entityId)
+    (:required [:specialized-design-activities/entityId :specialized-design-activities/professionalName :specialized-design-activities/licenseNumber :specialized-design-activities/registeredAt :specialized-design-activities/activeEngagements])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A licensed design professional registered with the studio actor for standards assessment and engagement."))
+
+  (class :specialized-design-activities/GovernanceAuditEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:specialized-design-activities/DomainGovernedArtifact])
+    (:primary-key :specialized-design-activities/entityId)
+    (:required [:specialized-design-activities/entityId :specialized-design-activities/actionPerformed :specialized-design-activities/actorIdentity :specialized-design-activities/occurredAt :specialized-design-activities/isApproved])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Immutable audit-ledger entry recording a governance decision or state transition in the design-delivery pipeline."))
+
+  (relation :specialized-design-activities/intakeAssignedToProfessional
+    (:from :specialized-design-activities/DesignProjectIntake)
+    (:to :specialized-design-activities/DesignProfessional)
+    (:foreign-key :specialized-design-activities/entityId))
+
+  (relation :specialized-design-activities/professionalProvidesEvidence
+    (:from :specialized-design-activities/DesignProfessional)
+    (:to :specialized-design-activities/StandardsEvidenceRecord)
+    (:foreign-key :specialized-design-activities/entityId))
+
+  (relation :specialized-design-activities/intakeScreenedForConflicts
+    (:from :specialized-design-activities/DesignProjectIntake)
+    (:to :specialized-design-activities/IpConflictScreening)
+    (:foreign-key :specialized-design-activities/entityId))
+
+  (relation :specialized-design-activities/intakeReleasedAsDeliverable
+    (:from :specialized-design-activities/DesignProjectIntake)
+    (:to :specialized-design-activities/DeliverableRelease)
+    (:foreign-key :specialized-design-activities/entityId))
+
+  (relation :specialized-design-activities/releaseAuditedByEntry
+    (:from :specialized-design-activities/DeliverableRelease)
+    (:to :specialized-design-activities/GovernanceAuditEntry)
+    (:foreign-key :specialized-design-activities/entityId))
+
+  (action :specialized-design-activities/submit-project-intake
+    (:target :specialized-design-activities/DesignProjectIntake)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new design project intake record and triggers triage routing to an available design professional."))
+
+  (action :specialized-design-activities/verify-standards-evidence
+    (:target :specialized-design-activities/StandardsEvidenceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-evaluates a professional standards evidence record against current ISIC 7410 compliance criteria and updates the compliance flag."))
+
+  (action :specialized-design-activities/run-ip-conflict-screening
+    (:target :specialized-design-activities/IpConflictScreening)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates an intellectual-property and licensing conflict check for a design project and records the screening outcome."))
+
+  (action :specialized-design-activities/release-deliverable
+    (:target :specialized-design-activities/DeliverableRelease)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes a completed design deliverable after confirming all standards evidence and IP screening gates have passed."))
+
+  (action :specialized-design-activities/record-governance-audit
+    (:target :specialized-design-activities/GovernanceAuditEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the governance audit ledger capturing a state transition or approval decision."))
+
+)
