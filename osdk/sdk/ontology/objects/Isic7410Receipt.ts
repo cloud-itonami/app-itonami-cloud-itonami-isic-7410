@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DesignProfessional } from './DesignProfessional.js';
+import type { Isic7410SchemeEntry } from './Isic7410SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,25 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace StandardsEvidenceRecord {
+export namespace Isic7410Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
-    | 'evidenceType'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCompliant'
-    | 'scoreValue'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
     | 'verifiedAt';
 
   export interface Links {
-    readonly professional: $SingleLinkAccessor<DesignProfessional>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic7410SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,18 +58,6 @@ export namespace StandardsEvidenceRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'EvidenceType'
-     */
-    readonly evidenceType: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,15 +70,39 @@ export namespace StandardsEvidenceRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsCompliant'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCompliant: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScoreValue'
+     *   display name: 'ReceiptId'
      */
-    readonly scoreValue: $PropType['double'] | undefined;
+    readonly receiptId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,35 +124,35 @@ export namespace StandardsEvidenceRecord {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<StandardsEvidenceRecord, StandardsEvidenceRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic7410Receipt, Isic7410Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof StandardsEvidenceRecord.Props = keyof StandardsEvidenceRecord.Props,
-  > = $Osdk.Instance<StandardsEvidenceRecord, OPTIONS, K>;
+    K extends keyof Isic7410Receipt.Props = keyof Isic7410Receipt.Props,
+  > = $Osdk.Instance<Isic7410Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof StandardsEvidenceRecord.Props = keyof StandardsEvidenceRecord.Props,
+    K extends keyof Isic7410Receipt.Props = keyof Isic7410Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface StandardsEvidenceRecord extends $ObjectTypeDefinition {
+export interface Isic7410Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'StandardsEvidenceRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic7410Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: StandardsEvidenceRecord.ObjectSet;
-    props: StandardsEvidenceRecord.Props;
-    linksType: StandardsEvidenceRecord.Links;
-    strictProps: StandardsEvidenceRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'StandardsEvidenceRecord';
-    description: "Assessment record verifying a design professional's compliance with ISIC 7410 professional-standards criteria.";
-    displayName: 'Professional Standards Evidence';
+    objectSet: Isic7410Receipt.ObjectSet;
+    props: Isic7410Receipt.Props;
+    linksType: Isic7410Receipt.Links;
+    strictProps: Isic7410Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic7410Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-7410.';
+    displayName: 'ISIC-7410 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +160,24 @@ export interface StandardsEvidenceRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      professional: $ObjectMetadata.Link<DesignProfessional, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic7410SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,18 +193,6 @@ export interface StandardsEvidenceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EvidenceType'
-       */
-      evidenceType: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,15 +205,39 @@ export interface StandardsEvidenceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCompliant'
+       *   display name: 'OntologyVerificationState'
        */
-      isCompliant: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScoreValue'
+       *   display name: 'ReceiptId'
        */
-      scoreValue: $PropertyDef<'double', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,21 +257,21 @@ export interface StandardsEvidenceRecord extends $ObjectTypeDefinition {
        */
       verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.StandardsEvidenceRecord';
+    rid: 'ri.Isic7410Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const StandardsEvidenceRecord = {
+export const Isic7410Receipt = {
   type: 'object',
-  apiName: 'StandardsEvidenceRecord',
+  apiName: 'Isic7410Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.StandardsEvidenceRecord',
+    rid: 'ri.Isic7410Receipt',
   },
-} satisfies StandardsEvidenceRecord & { internalDoNotUseMetadata: { rid: string } } as StandardsEvidenceRecord;
+} satisfies Isic7410Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic7410Receipt;
